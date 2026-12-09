@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSA Weekly Leaderboard</title>
+<style>
+:root{
+  --ink:#1b2236;--muted:#5b6475;--line:#e3e7ef;--bg:#f4f6fb;--card:#ffffff;--navy:#1f2a44;--accent:#3b5bdb;
+  --g-bg:#e6f4ea;--g-fg:#14622b;--g-solid:#1e8e3e;
+  --y-bg:#fff4d6;--y-fg:#7a5200;--y-solid:#e0a100;
+  --r-bg:#fde8e8;--r-fg:#9b1c1c;--r-solid:#d93025;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 16px 28px}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+[data-artifact-component]:focus-visible{outline:3px solid #1a73e8;outline-offset:3px}
+header.hero{background:linear-gradient(120deg,#1f2a44 0%,#2d3f78 100%);color:#fff;border-radius:16px;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.hero h1{margin:0;font-size:24px;letter-spacing:.2px}
+.hero .sub{color:#d6defa;margin-top:4px}
+.hero .pills{display:flex;flex-wrap:wrap;gap:8px}
+.hero .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;font-size:13px;color:#fff}
+.hero .pill b{font-weight:700}
+.sect{margin-top:16px}
+.h2{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font:inherit;color:inherit;display:block;width:100%}
+button.tile{cursor:pointer}
+button.tile:hover{box-shadow:0 2px 10px rgba(31,42,68,.12)}
+.tile .lbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.tile .val{font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .note{font-size:12px;color:var(--muted)}
+.tile.g{border-top:5px solid var(--g-solid)}.tile.y{border-top:5px solid var(--y-solid)}.tile.r{border-top:5px solid var(--r-solid)}
+.tile.o{border-top:5px solid var(--accent)}
+.tile.sel{box-shadow:0 0 0 3px #1a73e8 inset}
+.stack{display:flex;height:34px;border-radius:10px;overflow:hidden;background:#e9ecf3;margin-top:8px}
+.stack>div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;min-width:0;white-space:nowrap}
+.stack .g{background:var(--g-solid);color:#fff}.stack .y{background:var(--y-solid);color:#1b1500}.stack .r{background:var(--r-solid);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;color:var(--muted);font-size:13px}
+.legend b{color:var(--ink)}
+.spot{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.spot .card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.spot .card .n{font-size:18px;font-weight:700;margin:2px 0 6px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:baseline;gap:5px;background:#eef1f8;border-radius:8px;padding:3px 9px;font-size:13px;white-space:nowrap}
+.chip b{font-size:15px;font-variant-numeric:tabular-nums}
+.chip.pts{background:var(--navy);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--line);margin-top:18px}
+.tab{border:0;background:transparent;font:inherit;font-weight:600;color:var(--muted);padding:9px 14px;border-radius:10px 10px 0 0;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--accent);background:#fff}
+.tab .cnt{background:var(--r-bg);color:var(--r-fg);border-radius:999px;padding:0 7px;margin-left:6px;font-size:12px}
+.panel{padding-top:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.toolbar select,.toolbar input{font:inherit;border:1px solid #b9c0cf;border-radius:8px;padding:6px 10px;background:#fff;color:var(--ink);min-height:34px}
+.toolbar label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.banner{border-radius:10px;padding:9px 13px;margin-bottom:12px;font-size:13px}
+.banner.info{background:#eaf0ff;color:#1c3a8a;border:1px solid #c7d5ff}
+.banner.warn{background:var(--y-bg);color:var(--y-fg);border:1px solid #f1d68a}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+.pod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden}
+.pod.first{border:2px solid #e0a100;background:linear-gradient(180deg,#fffaf0,#fff)}
+.pod .rk{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.pod.first .rk{color:#7a5200}
+.pod .nm{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.pod .tm{color:var(--muted);font-size:13px;margin-bottom:6px}
+.pod .pp{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.pod .pp small{font-size:13px;font-weight:600;color:var(--muted)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+caption{text-align:left;padding:10px 14px;font-weight:700;color:var(--navy)}
+th,td{padding:8px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{background:#f0f3fa;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-top:0;white-space:nowrap}
+thead tr.grp th{text-align:center;color:var(--navy);font-size:12px;border-bottom:1px solid var(--line)}
+thead th button{all:unset;cursor:pointer;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;font-weight:700}
+thead th button:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.out{font-weight:700;color:var(--ink)}
+td.act{color:var(--muted)}
+tbody tr:hover{background:#f8f9fd}
+.rankc{font-weight:800;font-size:16px;width:44px;font-variant-numeric:tabular-nums}
+.who{font-weight:600}.who small{display:block;color:var(--muted);font-weight:400}
+.tier{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;white-space:nowrap}
+.tier.Green{background:var(--g-bg);color:var(--g-fg);border:1px solid #9bd3ab}
+.tier.Yellow{background:var(--y-bg);color:var(--y-fg);border:1px solid #f0cf7a}
+.tier.Red{background:var(--r-bg);color:var(--r-fg);border:1px solid #f0a6a6}
+.tier i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tier.Green i{background:var(--g-solid)}.tier.Yellow i{background:var(--y-solid)}.tier.Red i{background:var(--r-solid)}
+.bar{position:relative;height:10px;background:#e9ecf3;border-radius:6px;min-width:110px}
+.bar>span{display:block;height:100%;border-radius:6px}
+.bar>span.Green{background:var(--g-solid)}.bar>span.Yellow{background:var(--y-solid)}.bar>span.Red{background:var(--r-solid)}
+.bar>em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy)}
+.pts{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.ptsnote{font-size:12px;color:var(--muted)}
+.mv{font-weight:700;white-space:nowrap}
+.mv.up{color:var(--g-fg)}.mv.down{color:var(--r-fg)}.mv.flat,.mv.none{color:var(--muted);font-weight:500}
+.mv small{display:block;font-weight:500;color:var(--muted)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.team h3{margin:0;font-size:16px}
+.team .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+.team .stack{height:30px}
+.members{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.mem{font-size:12px;border-radius:999px;padding:2px 9px;display:inline-flex;gap:5px;align-items:center}
+.mem.Green{background:var(--g-bg);color:var(--g-fg)}.mem.Yellow{background:var(--y-bg);color:var(--y-fg)}.mem.Red{background:var(--r-bg);color:var(--r-fg)}
+.mem i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.ask{border-left:5px solid var(--r-solid);background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:8px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ask .t{font-weight:700}
+.ask .ln{margin-top:3px}
+.grp-h{margin:14px 0 6px;font-weight:700;color:var(--navy)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.rule{border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:#fff}
+.rule.Green{border-top:6px solid var(--g-solid)}.rule.Yellow{border-top:6px solid var(--y-solid)}.rule.Red{border-top:6px solid var(--r-solid)}
+.rule h3{margin:0 0 4px;font-size:16px}
+.rule .def{font-size:15px;font-weight:600;margin-bottom:4px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+ul.plain{margin:6px 0 0;padding-left:20px}
+.foot{margin-top:18px;color:var(--muted);font-size:12px}
+@media (max-width:640px){.hero h1{font-size:20px}.tile .val{font-size:26px}}
+@media (prefers-reduced-motion:no-preference){.stack>div,.bar>span{transition:width .4s ease}}
+@media (forced-colors:active){.tier,.chip,.mem{border:1px solid CanvasText}.bar>span{background:Highlight}.stack>div{border-right:1px solid CanvasText}}
+
+/* Recognition podium: scoped to the top-three feature only */
+.podium-wrap{margin:6px 0 22px;padding:20px 18px 16px;border:1px solid #dbe4ee;border-radius:18px;background:linear-gradient(145deg,#f6f9fd,#eaf1f8)}
+.podium-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.podium-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#356f92}
+.podium-heading h3{margin:4px 0 0;color:#002d5b;font-size:23px;line-height:1.2}
+.podium-sub{font-size:12px;color:#526783}
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:14px;align-items:end;margin-bottom:0}
+.pod{min-width:0;min-height:242px;padding:18px 18px 16px;border:1px solid #cfd9e5;border-radius:17px;background:linear-gradient(155deg,#fff,#f7f9fc);box-shadow:0 8px 22px rgba(0,45,91,.07);position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+.pod.podium-1{grid-column:2;grid-row:1;min-height:278px;border:2px solid #e4ae30;background:linear-gradient(155deg,#fff8df 0%,#fffdf5 48%,#fff 100%);box-shadow:0 13px 30px rgba(146,103,12,.15);transform:translateY(-4px)}
+.pod.podium-2{grid-column:1;grid-row:1;border-top:5px solid #a9b7c9}
+.pod.podium-3{grid-column:3;grid-row:1;border-top:5px solid #c48c60}
+.pod-glow{position:absolute;right:-40px;top:-65px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(225,177,53,.22),transparent 70%);z-index:-1}
+.podium-2 .pod-glow{background:radial-gradient(circle,rgba(145,165,190,.18),transparent 70%)}
+.podium-3 .pod-glow{background:radial-gradient(circle,rgba(193,130,78,.18),transparent 70%)}
+.pod-top{display:flex;align-items:center;gap:7px}.pod-top .medal{font-size:30px;line-height:1.2}.pod-label{font-size:11px;font-weight:850;letter-spacing:1.2px;color:#56687e}.pod-rank{margin-left:auto;font-size:17px;font-weight:900;color:#002d5b}
+.pod-person .nm{font-size:20px;font-weight:850;line-height:1.2;color:#002d5b}.podium-1 .nm{font-size:23px}.pod-person .tm{margin-top:5px;font-size:12px;color:#5b6e83}
+.pod-highlight{display:flex;align-items:baseline;gap:10px;margin-top:7px}.pod-highlight strong{font-size:44px;line-height:1;font-weight:900;color:#002d5b;font-variant-numeric:tabular-nums}.podium-1 .pod-highlight strong{font-size:54px}.pod-highlight span{font-size:11px;font-weight:850;letter-spacing:.7px;color:#56708a}
+.pod-results{display:flex;gap:8px;flex-wrap:wrap}.pod-results span{border-radius:7px;background:#e9eff7;color:#183a5d;padding:6px 9px;font-size:12px}.pod-results b{font-weight:850}
+.pod-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px solid #e4eaf1}.pod-foot>span:last-child{font-size:10px;color:#607189}
+@media(max-width:780px){.podium{grid-template-columns:repeat(2,minmax(0,1fr))}.pod.podium-1{grid-column:1/-1;grid-row:1;transform:none}.pod.podium-2{grid-column:1;grid-row:2}.pod.podium-3{grid-column:2;grid-row:2}}
+@media(max-width:490px){.podium{grid-template-columns:1fr}.pod.podium-1,.pod.podium-2,.pod.podium-3{grid-column:1;grid-row:auto;min-height:0}.podium-heading h3{font-size:20px}.podium-wrap{padding:14px}.pod-highlight strong,.podium-1 .pod-highlight strong{font-size:40px}}
+
+</style>
+<style id="score-breakdown-style">.scorecell{min-width:205px;max-width:285px;vertical-align:middle}.scorecell .pts{display:block;font-size:16px}.scoreformula{display:block;font-size:11px;line-height:1.45;color:#596b86;font-weight:400;white-space:normal;overflow-wrap:break-word;margin-top:3px}@media(prefers-color-scheme:dark){.scoreformula{color:#b6c5d8}}</style>
+<style id="table-medal-style">.rankc .table-medal{display:inline-block;font-size:23px;line-height:1.1;vertical-align:middle;margin-right:5px}.rankc .rank-number{font-size:12px;font-weight:800;vertical-align:middle;color:#526783}tr:has(.table-medal) .who{font-weight:700}@media(max-width:600px){.rankc .table-medal{font-size:20px;margin-right:2px}}</style></head>
+<body>
+<div class="wrap">
+<header class="hero" data-artifact-component="header" tabindex="0" aria-label="MSA Weekly Leaderboard header">
+  <div>
+    <h1>MSA Weekly Leaderboard</h1>
+    <div class="sub" id="periodLine">Mid-market MSA assignments &middot; ranked on results, not activity</div>
+  </div>
+  <div class="pills" id="heroPills"></div>
+</header>
+
+<main id="app">
+  <section class="sect" aria-label="Tier definitions (static summary)">
+    <div class="card">
+      <p class="h2">How the leaderboard works</p>
+      <ul class="plain">
+        <li><b>Outperforming (green):</b> at least 1 deal (for reps and accounts).</li>
+        <li><b>In progress (amber):</b> 1 or more jobs and no deals.</li>
+        <li><b>Needs attention (red):</b> 0 deals and 0 jobs, regardless of other activity.</li>
+      </ul>
+      <p class="ptsnote">RAG uses deals and jobs only; weighted points do not affect status.</p>
+    </div>
+  </section>
+</main>
+<div class="foot">Points = Deals &times; 10 + Jobs &times; 5 + Meetings &times; 3 + Connects &times; 1 + Call attempts &times; 0.1 (the Rules tab shows the values in use). Snapshot generated Dec 9, 2026 from MSA TARGETS, period 11/07/2026 - 12/08/2026; it does not refresh on its own. Source of truth: JD.</div>
+</div>
+
+<script>
+window.getDataBindingValue=async function(k){var DATA={"reps":[["Rep","Leader","Deals","Jobs","Meetings","Connects","Calls","Emails","Points","Activity","Accounts","Tier","Rank","Last Wk Points","Pts Change","Last Wk Rank","Rank Move"],["Adam Benfer","Wes Wetmore",2,5,9,123,0,1300,195,1439,4,"Green",1,"","","",""],["Aimee Decker","Michael Fromowitz",0,5,5,31,582,1341,129.2,1964,1,"Green",3,"","","",""],["Alexander Moniz","Dan Larocca",0,1,6,22,23,204,47.3,256,3,"Green",10,"","","",""],["Alexis Carpenter","Wes Wetmore",0,2,9,28,185,0,83.5,224,5,"Green",8,"","","",""],["Alyson Smolenski","Wes Wetmore",2,5,20,17,208,1341,142.8,1593,4,"Green",2,"","","",""],["Anya Dubey","Dan Larocca",1,0,9,12,0,7,49,29,2,"Green",9,"","","",""],["Avery Kirby","Marisa Rogers",0,0,0,0,46,0,4.6,46,1,"Yellow",17,"","","",""],["Brian Oliver","Mike Mooers",0,1,2,0,0,18,11,21,2,"Yellow",16,"","","",""],["Chase Hodson","Wes Wetmore",4,10,3,0,0,14,99,31,7,"Green",6,"","","",""],["Cole Farris","Mike Mooers",2,0,5,2,29,13,39.9,51,2,"Yellow",12,"","","",""],["Dan Mankes","Michael Fromowitz",0,0,0,0,0,8,0,8,2,"Yellow",21,"","","",""],["Georgia Brink","Michael Fromowitz",0,0,0,0,0,0,0,0,3,"Red",21,"","","",""],["Jeffrey McLaughlin","Gene Holtzman",0,0,0,0,0,0,0,0,2,"Red",21,"","","",""],["Jon Dooling","Dan Larocca",1,2,6,3,0,0,41,12,2,"Green",11,"","","",""],["Keegan Nimblett","Marisa Rogers",0,0,0,0,0,2,0,2,2,"Yellow",21,"","","",""],["Keith McConomy","Joanne Russo",0,0,0,1,1,0,1.1,2,1,"Yellow",20,"","","",""],["Lee Masucci","Dan Larocca",0,0,0,0,0,46,0,46,1,"Yellow",21,"","","",""],["Mike Mooers","Mike Mooers",0,0,8,0,0,148,24,156,5,"Yellow",13,"","","",""],["Rarine Gracie","Dan Larocca",0,0,0,0,15,0,1.5,15,1,"Yellow",19,"","","",""],["Rebecca Gershen","Gene Holtzman",0,0,0,0,0,6,0,6,2,"Yellow",21,"","","",""],["Regina Corey","Wes Wetmore",2,16,0,0,0,1,100,19,6,"Green",5,"","","",""],["Rich Cigna","Michael Fromowitz",2,13,1,0,0,9,88,25,2,"Green",7,"","","",""],["Robert Williams","Michael Fromowitz",0,0,1,0,0,15,3,16,5,"Yellow",18,"","","",""],["Stacy Trommelen","Michael Fromowitz",5,11,5,7,4,906,127.4,938,3,"Green",4,"","","",""],["Tessa Frenier","Steve Hurst",0,2,4,0,0,268,22,274,1,"Yellow",15,"","","",""],["Wes Wetmore","Wes Wetmore",1,2,1,0,0,2,23,6,7,"Yellow",14,"","","",""]],"accounts":[["Company ID","Company","Reps","Deals","Jobs","Meetings","Connects","Calls","Emails","Points","Activity","Tier","Rank","Active Reps"],["8976318","Bank of America",3,0,13,7,107,586,3500,251.6,4213,"Green",1,"Aimee Decker, Stacy Trommelen, Adam Benfer"],["9624736","Capital One/Pontoon",6,1,6,32,36,342,1449,206.2,1866,"Green",2,"Anya Dubey, Avery Kirby, Tessa Frenier, Alexis Carpenter, Alyson Smolenski"],["8976540","RadNet",2,5,8,3,4,0,36,103,56,"Green",3,"Robert Williams, Stacy Trommelen"],["8975150","Sysco Corporation",1,0,14,0,0,0,1,70,15,"Green",4,"Regina Corey"],["9072476","EnPro Industries",1,1,0,9,27,0,0,64,37,"Green",5,"Adam Benfer"],["9154136","L.A. Care",1,3,6,1,0,0,6,63,16,"Green",6,"Chase Hodson"],["9063883","Exact Sciences Corporation",1,2,8,1,0,0,6,63,17,"Green",7,"Rich Cigna"],["8974398","Williams Strategic Sourcing Company LLC",2,1,5,0,0,0,0,35,6,"Yellow",8,"Alexis Carpenter, Chase Hodson"],["10573111","Stride, Inc.",1,2,0,4,0,15,11,33.5,32,"Yellow",9,"Cole Farris"],["8977321","Mizuho Securities USA LLC",1,0,1,4,16,4,200,33.4,225,"Yellow",10,"Alexander Moniz"],["8992200","Barings LLC",2,2,0,2,6,8,17,32.8,35,"Yellow",11,"Alyson Smolenski, Wes Wetmore"],["8976041","Flow Control Group",2,1,0,0,22,0,0,32,23,"Yellow",12,"Adam Benfer"],["8975648","Samsung Electronics America",1,1,2,3,0,0,0,29,6,"Yellow",13,"Jon Dooling"],["8972886","Credit Karma",1,1,1,2,1,32,143,25.2,180,"Yellow",14,"Alyson Smolenski"],["8976557","Quest Diagnostics Incorporated",2,0,5,0,0,0,24,25,29,"Yellow",15,"Rich Cigna, Stacy Trommelen"],["8968993","Crown Castle USA Inc.",1,1,2,0,0,0,0,20,3,"Yellow",16,"Regina Corey"],["9171416","OneMain Financial",1,0,1,3,1,9,7,15.9,21,"Yellow",17,"Alyson Smolenski"],["9187694","Ameriprise",2,0,0,3,5,0,46,14,54,"Yellow",18,"Anya Dubey, Lee Masucci"],["8972411","Alvarez & Marsal Holdings, LLC",1,0,0,2,6,19,1,13.9,28,"Yellow",19,"Alexander Moniz"],["9172298","Arch Capital Services LLC",1,0,0,3,3,0,0,12,6,"Yellow",20,"Jon Dooling"],["8974766","UMB Financial Corporation",1,0,1,2,0,0,0,11,3,"Yellow",21,"Brian Oliver"],["8999992","Air Liquide",1,1,0,0,0,0,0,10,1,"Yellow",22,"Regina Corey"],["9666687","Blue Cross Blue Shield of Nebraska",1,0,0,3,0,0,28,9,31,"Yellow",23,"Mike Mooers"],["8977834","Kiewit Corporation",1,0,0,3,0,0,85,9,88,"Yellow",23,"Mike Mooers"],["8975220","Summit Health Management, LLC",1,0,0,0,6,25,0,8.5,31,"Yellow",25,"Alexis Carpenter"],["9142463","Novant Health, Inc.",1,0,1,1,0,0,0,8,2,"Yellow",26,"Wes Wetmore"],["10573140","CareDX, Inc.",1,0,0,1,2,14,2,6.4,19,"Yellow",27,"Cole Farris"],["9195260","Sumitomo Mitsui Banking Corporation",1,0,1,0,0,0,2,5,3,"Yellow",28,"Wes Wetmore"],["9186009","Montefiore",1,0,0,0,2,23,0,4.3,25,"Yellow",29,"Alexis Carpenter"],["8977020","NYU Langone Health",1,0,0,1,0,0,5,3,6,"Yellow",30,"Robert Williams"],["9020911","First National Bank of Omaha",1,0,0,1,0,0,15,3,16,"Yellow",30,"Mike Mooers"],["10573136","Nebraska State Colleges",1,0,0,1,0,0,5,3,6,"Yellow",30,"Mike Mooers"],["8979848","Coalfire Systems, Inc.",1,0,0,1,0,0,1,3,2,"Yellow",30,"Chase Hodson"],["8973113","Houston Methodist",1,0,0,1,0,0,7,3,8,"Yellow",30,"Chase Hodson"],["9385813","1Kosmos",1,0,0,0,0,15,0,1.5,15,"Yellow",35,"Rarine Gracie"],["8974177","Deborah Heart and Lung Center",1,0,0,0,1,1,0,1.1,2,"Yellow",36,"Keith McConomy"],["8974147","Dentsply Sirona",1,0,0,0,1,0,0,1,1,"Yellow",37,"Adam Benfer"],["9182899","Regeneron Pharmaceuticals, Inc.",1,0,0,0,0,0,3,0,3,"Yellow",38,"Alexander Moniz"],["9034015","Wolverine Worldwide",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["8976812","Paychex, Inc.",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9182207","Israel Discount Bank of New York",1,0,0,0,0,0,6,0,6,"Yellow",38,"Rebecca Gershen"],["8973416","Globus Medical, Inc.",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["8981949","Church Pension Group Services Corporation",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["11768575","Adeptus Advisors Group, LLC",1,0,0,0,0,0,2,0,2,"Yellow",38,"Keegan Nimblett"],["9355761","SAFG Technologies, LLC & Corebridge",1,0,0,0,0,0,8,0,8,"Yellow",38,"Dan Mankes"],["9150401","MedMetrix",2,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9472248","Accordion Technologies LLC",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9065088","Adonis",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["10000680","BNP Paribas",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9024975","Employer Direct Healthcare",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["10323804","UKG Inc.",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9154498","Lockton",1,0,0,0,0,0,18,0,18,"Yellow",38,"Brian Oliver"],["10573023","Werner Enterprises, Inc.",1,0,0,0,0,0,15,0,15,"Yellow",38,"Mike Mooers"],["8977434","Medstar",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9358489","Quorum Business Solutions, Inc.",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9149654","Methodist Health System",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9099594","Kemper Corporate Services, Inc.",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9846405","CITGO Petroleum Corporation",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["9024938","Empyrean",2,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["8977532","Marsh & McLennan",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"],["10478472","Metroplus Health Plan",1,0,0,0,0,0,0,0,0,"Red",38,"No activity"]],"teams":[["Leader","Reps","Green","Yellow","Red","Points","Deals","Jobs","Meetings","Avg Pts / Rep"],["Dan Larocca",5,3,2,0,138.8,2,3,21,27.8],["Gene Holtzman",2,0,1,1,0,0,0,0,0],["Joanne Russo",1,0,1,0,1.1,0,0,0,1.1],["Marisa Rogers",2,0,2,0,4.6,0,0,0,2.3],["Michael Fromowitz",6,3,2,1,347.6,7,29,12,57.9],["Mike Mooers",3,0,3,0,74.9,2,1,15,25],["Steve Hurst",1,0,1,0,22,0,2,4,22],["Wes Wetmore",6,5,1,0,643.3,11,40,42,107.2]],"rules":[["Rule","Value","How it is used"],["Deal weight",50,""],["Job weight",10,""],["Meeting weight",3,""],["Connect weight",1,""],["Call attempt weight",0,""],["Saved email weight",0,""],["Green threshold - rep (points)",40,""],["Green threshold - account (points)",60,""],["First-touch deadline",46372,""],["Source of truth","JD",""],["Prior snapshot week","",""]],"period":[["11/07/2026 - 12/08/2026"]]};return JSON.stringify(DATA[k]);};
+</script>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var num=function(v){var n=parseFloat(v);return isFinite(n)?n:0;};
+var hasNum=function(v){return v!==''&&v!=null&&isFinite(parseFloat(v));};
+var nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+var fmt=function(n){return nf.format(n);};
+var plural=function(n,a,b){return n===1?a:(b||a+'s');};
+
+function excelSerialToDate(value,use1904){
+  if((typeof value!=='string'&&typeof value!=='number')||String(value).trim()==='')return null;
+  var serial=Number(value);var limit=use1904?2957004:2958466;
+  if(!isFinite(serial)||serial<0||serial>=limit)return null;
+  if(!use1904&&Math.floor(serial)===60)return null;
+  var epoch=use1904?24107:(serial<60?25568:25569);
+  var d=new Date(Math.round((serial-epoch)*86400000));
+  return isFinite(d.getTime())?d:null;
+}
+function fmtDate(d,opts){return (d instanceof Date&&isFinite(d.getTime()))?new Intl.DateTimeFormat('en-US',Object.assign({timeZone:'UTC'},opts)).format(d):'';}
+
+async function readDataset(read){
+  if(typeof window.getDataBindingValue!=='function')return null;
+  try{var raw=await read();if(typeof raw!=='string')return null;var rows=JSON.parse(raw);return Array.isArray(rows)&&rows.every(Array.isArray)?rows:null;}catch(e){return null;}
+}
+function toObjs(rows){
+  if(!rows||rows.length<1)return [];
+  var h=rows[0].map(function(x){return String(x).trim();});
+  return rows.slice(1).map(function(r){var o={};h.forEach(function(k,i){o[k]=r[i];});return o;});
+}
+
+var S={tab:'reps',tier:'All',team:'All',q:'',sortKey:'rank',sortDir:1,aSortKey:'rank',aSortDir:1,aTier:'All',aq:''};
+var D={reps:[],accts:[],teams:[],rules:{},period:'',ok:false};
+
+function loadData(raw){
+  var rules={};
+  (raw.rules||[]).slice(1).forEach(function(r){if(r&&r[0]!=null&&String(r[0]).trim()!=='')rules[String(r[0]).trim()]=r[1];});
+  D.rules=rules;
+  function weighted(o){return num(o['Deals'])*50+num(o['Jobs'])*10+num(o['Meetings'])*3+num(o['Connects']);}
+  function rag(o){
+    var deals=num(o['Deals']),jobs=num(o['Jobs']);
+    return deals>=1?'Green':jobs>=1?'Yellow':'Red';
+  }
+  D.period=(raw.period&&raw.period[0]&&raw.period[0][0])?String(raw.period[0][0]):'';
+  D.reps=toObjs(raw.reps).filter(function(o){return String(o['Rep']==null?'':o['Rep']).trim()!=='';}).map(function(o){
+    var hasPrior=hasNum(o['Last Wk Points']);
+    return {name:String(o['Rep']).trim(),leader:String(o['Leader']||'').trim(),deals:num(o['Deals']),jobs:num(o['Jobs']),meetings:num(o['Meetings']),
+      connects:num(o['Connects']),calls:num(o['Calls']),emails:num(o['Emails']),points:weighted(o),activity:num(o['Activity']),accounts:num(o['Accounts']),
+      tier:rag(o),rank:hasNum(o['Rank'])?num(o['Rank']):9999,hasPrior:false,lastPts:null,
+      dPts:null,move:null};
+  });
+  D.accts=toObjs(raw.accounts).filter(function(o){return String(o['Company']==null?'':o['Company']).trim()!=='';}).map(function(o){
+    return {id:String(o['Company ID']),name:String(o['Company']).trim(),reps:num(o['Reps']),deals:num(o['Deals']),jobs:num(o['Jobs']),meetings:num(o['Meetings']),
+      connects:num(o['Connects']),calls:num(o['Calls']),emails:num(o['Emails']),points:weighted(o),activity:num(o['Activity']),
+      tier:rag(o),rank:hasNum(o['Rank'])?num(o['Rank']):9999,active:String(o['Active Reps']||'')};
+  });
+  function resultsRank(items){items.sort(function(a,b){return b.deals-a.deals||b.jobs-a.jobs||b.meetings-a.meetings||b.connects-a.connects||b.calls-a.calls||a.name.localeCompare(b.name);});items.forEach(function(x,i){x.rank=i+1;});}
+  resultsRank(D.reps);resultsRank(D.accts);
+  D.teams=toObjs(raw.teams).filter(function(o){return String(o['Leader']==null?'':o['Leader']).trim()!=='';}).map(function(o){
+    return {leader:String(o['Leader']).trim(),reps:num(o['Reps']),g:num(o['Green']),y:num(o['Yellow']),r:num(o['Red']),points:num(o['Points']),
+      deals:num(o['Deals']),jobs:num(o['Jobs']),meetings:num(o['Meetings']),avg:num(o['Avg Pts / Rep'])};
+  });
+  D.teams.forEach(function(t){
+    var members=D.reps.filter(function(r){return r.leader===t.leader;});
+    t.g=members.filter(function(r){return r.tier==='Green';}).length;
+    t.y=members.filter(function(r){return r.tier==='Yellow';}).length;
+    t.r=members.filter(function(r){return r.tier==='Red';}).length;
+    t.points=members.reduce(function(sum,r){return sum+r.points;},0);
+    t.avg=members.length?t.points/members.length:0;
+  });
+  D.ok=true;
+}
+
+function R(name,def){var v=D.rules[name];return (v===undefined||v==='')?def:v;}
+function priorDate(){var v=R('Prior snapshot week','');return hasNum(v)?excelSerialToDate(v,false):null;}
+function deadline(){return excelSerialToDate(R('First-touch deadline',''),false);}
+function tierLabel(t){return t==='Green'?'Outperforming':t==='Yellow'?'In progress':'Needs attention';}
+function tierPill(t){return '<span class="tier '+esc(t)+'"><i aria-hidden="true"></i>'+esc(tierLabel(t))+'</span>';}
+function chip(v,l){return '<span class="chip"><b>'+fmt(v)+'</b> '+esc(plural(v,l))+'</span>';}
+function outcomeChips(o){return '<div class="chips">'+chip(o.deals,'deal')+chip(o.jobs,'job')+chip(o.meetings,'meeting')+'</div>';}
+function byPts(a,b){return a.rank-b.rank||b.points-a.points||a.name.localeCompare(b.name);}
+function sumBy(arr,k){return arr.reduce(function(s,x){return s+x[k];},0);}
+
+/* ---------- render pieces ---------- */
+function renderHero(){
+  var pills='';
+  var pd=priorDate();
+  pills+='<span class="pill">Period <b>'+esc(D.period||'current')+'</b></span>';
+  pills+='<span class="pill">Reps <b>'+D.reps.length+'</b></span>';
+  pills+='<span class="pill">Accounts <b>'+D.accts.length+'</b></span>';
+  pills+='<span class="pill">'+(pd?'Previous snapshot: <b>'+esc(fmtDate(pd,{month:'short',day:'numeric',year:'numeric'}))+'</b>':'Week-over-week starts at first snapshot')+'</span>';
+  $('#heroPills').innerHTML=pills;
+}
+function renderTop(){
+  var reps=D.reps.slice().sort(byPts);
+  var g=reps.filter(function(r){return r.tier==='Green';}).length,y=reps.filter(function(r){return r.tier==='Yellow';}).length,rd=reps.filter(function(r){return r.tier==='Red';}).length;
+  var tot=reps.length||1;
+  function tile(t,label,val,note){return '<button type="button" class="tile '+t.toLowerCase().charAt(0)+(S.tier===t?' sel':'')+'" data-tier="'+t+'" aria-pressed="'+(S.tier===t)+'"><div class="lbl">'+esc(label)+'</div><div class="val">'+val+'</div><div class="note">'+esc(note)+'</div></button>';}
+  var h='<section class="sect" aria-label="Team standing in five seconds"><p class="h2">Where everyone stands</p>';
+  h+='<div class="tiles" data-artifact-component="kpi-tiles" tabindex="0" aria-label="Tier counts and outcome totals">';
+  h+=tile('Green','Outperforming',g,'tap to filter reps');
+  h+=tile('Yellow','In progress',y,'tap to filter reps');
+  h+=tile('Red','Needs attention',rd,'tap to filter reps');
+  h+='<div class="tile o"><div class="lbl">Deals</div><div class="val">'+fmt(sumBy(reps,'deals'))+'</div><div class="note">all reps</div></div>';
+  h+='<div class="tile o"><div class="lbl">Jobs</div><div class="val">'+fmt(sumBy(reps,'jobs'))+'</div><div class="note">all reps</div></div>';
+  h+='<div class="tile o"><div class="lbl">Meetings</div><div class="val">'+fmt(sumBy(reps,'meetings'))+'</div><div class="note">virtual, in person, new manager</div></div>';
+  h+='</div>';
+  function seg(c,n,lab){return n>0?'<div class="'+c+'" style="width:'+(n/tot*100)+'%" title="'+esc(lab)+': '+n+'">'+esc(lab)+' '+n+'</div>':'';}
+  h+='<div class="stack" role="img" aria-label="'+g+' Green, '+y+' Yellow, '+rd+' Red out of '+reps.length+' reps">'+seg('g',g,'Green')+seg('y',y,'Yellow')+seg('r',rd,'Red')+'</div>';
+  h+='<div class="legend"><span><b>'+Math.round(g/tot*100)+'%</b> Green</span><span><b>'+Math.round(y/tot*100)+'%</b> Yellow</span><span><b>'+Math.round(rd/tot*100)+'%</b> Red</span></div>';
+  h+='</section>';
+
+  // spotlight: rep and account kept separate
+  var topRep=reps[0];
+  var accts=D.accts.slice().sort(function(a,b){return a.rank-b.rank||b.points-a.points;});
+  var topAcc=accts[0];
+  var maxDeals=reps.reduce(function(m,r){return Math.max(m,r.deals);},0);
+  var dealers=reps.filter(function(r){return r.deals===maxDeals&&maxDeals>0;}).sort(byPts);
+  var climbers=reps.filter(function(r){return r.move!=null&&r.move>0;}).sort(function(a,b){return b.move-a.move||b.dPts-a.dPts;});
+  h+='<section class="sect" aria-label="Highlights"><p class="h2">Highlights</p><div class="spot" data-artifact-component="highlights" tabindex="0" aria-label="Highlights for top rep, top account, most deals and biggest climber">';
+  if(topRep)h+='<div class="card"><div class="k">Top rep</div><div class="n">'+esc(topRep.name)+'</div><div class="chips"><span class="chip pts"><b>'+fmt(topRep.points)+'</b> pts</span></div><div style="height:6px"></div>'+outcomeChips(topRep)+'</div>';
+  if(topAcc)h+='<div class="card"><div class="k">Top account (all reps combined)</div><div class="n">'+esc(topAcc.name)+'</div><div class="chips"><span class="chip pts"><b>'+fmt(topAcc.points)+'</b> pts</span><span class="chip"><b>'+fmt(topAcc.reps)+'</b> '+plural(topAcc.reps,'rep')+'</span></div><div style="height:6px"></div>'+outcomeChips(topAcc)+'</div>';
+  if(dealers.length)h+='<div class="card"><div class="k">Most deals</div><div class="n">'+esc(dealers.slice(0,3).map(function(r){return r.name;}).join(', '))+(dealers.length>3?' +'+(dealers.length-3)+' more':'')+'</div><div class="chips">'+chip(maxDeals,'deal')+'</div></div>';
+  if(climbers.length){var c=climbers[0];h+='<div class="card"><div class="k">Biggest climber</div><div class="n">'+esc(c.name)+'</div><div class="chips"><span class="chip"><b>&#9650; '+fmt(c.move)+'</b> '+plural(c.move,'place')+'</span><span class="chip"><b>'+(c.dPts>=0?'+':'')+fmt(c.dPts)+'</b> pts</span></div></div>';}
+  else h+='<div class="card"><div class="k">Biggest climber</div><div class="n">Not yet available</div><div class="ptsnote">Appears once a prior week is loaded.</div></div>';
+  h+='</div></section>';
+  $('#top').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('button.tile[data-tier]'),function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-tier');S.tier=(S.tier===t?'All':t);S.tab='reps';renderAll();});});
+}
+
+function moveCell(r,hasPrior){
+  if(!hasPrior)return '<span class="mv none" title="Needs a weekly snapshot">&ndash;</span>';
+  if(!r.hasPrior)return '<span class="mv up">NEW</span>';
+  var s='';var d=(r.dPts!=null?(r.dPts>=0?'+':'')+fmt(r.dPts)+' pts':'');
+  if(r.move>0)s='<span class="mv up"><span aria-hidden="true">&#9650;</span> '+fmt(r.move)+'<span class="sr" style="position:absolute;left:-9999px"> places up</span><small>'+d+'</small></span>';
+  else if(r.move<0)s='<span class="mv down"><span aria-hidden="true">&#9660;</span> '+fmt(-r.move)+'<span class="sr" style="position:absolute;left:-9999px"> places down</span><small>'+d+'</small></span>';
+  else s='<span class="mv flat">= no change<small>'+d+'</small></span>';
+  return s;
+}
+function barHtml(points,max,thr,tier){
+  var w=max>0?Math.min(100,points/max*100):0;var t=max>0?Math.min(100,thr/max*100):0;
+  return '<div class="bar" aria-hidden="true"><span class="'+esc(tier)+'" style="width:'+w+'%"></span><em style="left:'+t+'%"></em></div>';
+}
+
+function pointsCell(x){
+  var parts=[['Deal',x.deals,50],['Job',x.jobs,10],['Meeting',x.meetings,3],['Connect',x.connects,1]];
+  var breakdown=parts.filter(function(p){return p[1]>0;}).map(function(p){return p[1]+' '+p[0]+(p[1]===1?'':'s')+' x '+p[2]+' = '+fmt(p[1]*p[2]);});
+  var detail=breakdown.length?breakdown.join(' + '):'No scored outcomes or connects';
+  return '<td class="scorecell" title="'+esc(detail)+'"><strong class="pts">'+fmt(x.points)+'</strong><small class="scoreformula">'+esc(detail)+'</small></td>';
+}
+
+function renderReps(){
+  var thr=num(R('Green threshold - rep (points)',0));
+  var pd=priorDate();var hasPrior=!!pd;
+  var all=D.reps.slice().sort(byPts);
+  var max=all.reduce(function(m,r){return Math.max(m,r.points);},0);
+  var leaders=Array.from(new Set(D.reps.map(function(r){return r.leader;}))).sort();
+  var q=S.q.trim().toLowerCase();
+  var rows=all.filter(function(r){return (S.tier==='All'||r.tier===S.tier)&&(S.team==='All'||r.leader===S.team)&&(!q||r.name.toLowerCase().indexOf(q)>=0||r.leader.toLowerCase().indexOf(q)>=0);});
+  var key=S.sortKey,dir=S.sortDir;
+  rows.sort(function(a,b){var x=a[key],y=b[key];if(typeof x==='string')return dir*x.localeCompare(y);if(x==null)x=-1e9;if(y==null)y=-1e9;var d=(x-y)*dir;return d||byPts(a,b);});
+  var h='';
+  h+='<div class="toolbar" data-artifact-component="filters" tabindex="0" aria-label="Rep filters"><div class="seg" role="group" aria-label="Filter by tier">';
+  ['All','Green','Yellow','Red'].forEach(function(t){h+='<button type="button" data-ftier="'+t+'" aria-pressed="'+(S.tier===t)+'">'+(t==='All'?'All':tierLabel(t))+'</button>';});
+  h+='</div><label>Team <select id="teamSel" aria-label="Filter by team leader"><option value="All">All teams</option>'+leaders.map(function(l){return '<option value="'+esc(l)+'"'+(S.team===l?' selected':'')+'>'+esc(l)+'</option>';}).join('')+'</select></label>';
+  h+='<label>Search <input id="repQ" type="search" placeholder="Rep or leader" value="'+esc(S.q)+'" aria-label="Search reps"></label></div>';
+  if(!hasPrior)h+='<div class="banner info">Week-over-week movement turns on once a prior week\u2019s results are loaded into this page. Until then the Move column shows a dash.</div>';
+  else h+='<div class="banner info">Move compares this week with the week ending <b>'+esc(fmtDate(pd,{month:'short',day:'numeric',year:'numeric'}))+'</b>. Up arrow = climbed places.</div>';
+  // Celebration podium: the results-first standings, not weighted points, determine position.
+  var top=all.slice(0,3);
+  if(S.tier==='All'&&S.team==='All'&&!q&&top.length){
+    var medals=['🥇','🥈','🥉'];
+    var labels=['CHAMPION','RUNNER-UP','THIRD PLACE'];
+    h+='<section class="podium-wrap" aria-label="Top three results leaders"><div class="podium-heading"><div><span class="podium-eyebrow">THE LEADERBOARD PODIUM</span><h3>Results worth celebrating</h3></div><span class="podium-sub">Ranked by deals, then jobs and meetings</span></div><div class="podium">'+top.map(function(r,i){
+      return '<article class="pod podium-'+(i+1)+'"><div class="pod-glow" aria-hidden="true"></div><div class="pod-top"><span class="medal" aria-hidden="true">'+medals[i]+'</span><span class="pod-label">'+labels[i]+'</span><span class="pod-rank">#'+r.rank+'</span></div><div class="pod-person"><div class="nm">'+esc(r.name)+'</div><div class="tm">'+esc(r.leader)+'’s team</div></div><div class="pod-highlight"><strong>'+fmt(r.deals)+'</strong><span>DEALS CLOSED</span></div><div class="pod-results"><span><b>'+fmt(r.jobs)+'</b> jobs</span><span><b>'+fmt(r.meetings)+'</b> meetings</span></div><div class="pod-foot">'+tierPill(r.tier)+'<span>'+fmt(r.points)+' outcome &amp; activity pts</span></div></article>';
+    }).join('')+'</div></section>';
+  }
+  function th(k,l,cls){var arrow=S.sortKey===k?(S.sortDir===1?' \u25B2':' \u25BC'):'';return '<th scope="col" class="'+(cls||'')+'" aria-sort="'+(S.sortKey===k?(S.sortDir===1?'ascending':'descending'):'none')+'"><button type="button" data-sort="'+k+'">'+l+arrow+'</button></th>';}
+  h+='<div class="tw" role="region" tabindex="0" data-artifact-component="rep-table" aria-label="Rep leaderboard table, scrollable"><table><caption>Rep standings ('+rows.length+' of '+all.length+' reps)</caption><thead>';
+  h+='<tr class="grp"><th colspan="5"></th><th colspan="3">Outcomes</th><th colspan="3">Activity</th></tr><tr>';
+  h+=th('rank','Rank','n')+th('move','Move')+th('name','Rep')+th('tier','Tier')+th('points','Activity & Outcome Points')+''+th('deals','Deals','n')+th('jobs','Jobs','n')+th('meetings','Meetings','n')+th('connects','Connects','n')+th('calls','Calls','n')+th('emails','Emails','n');
+  h+='</tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="11" class="empty">No reps match these filters.</td></tr>';
+  rows.forEach(function(r){
+    var gap=thr-r.points;
+    var note=r.tier==='Green'?'<span class="ptsnote">Outcome target met</span>':(r.tier==='Yellow'?'<span class="ptsnote">'+fmt(Math.max(0,Math.round(gap*10)/10))+' pts to Green</span>':'<span class="ptsnote">No jobs or deals yet</span>');
+    h+='<tr><td class="rankc n">'+(r.rank===9999?'&ndash;':r.rank<=3?'<span class="table-medal" aria-label="Rank '+r.rank+'">'+['🥇','🥈','🥉'][r.rank-1]+'</span><span class="rank-number">'+r.rank+'</span>':r.rank)+'</td><td>'+moveCell(r,hasPrior)+'</td><td class="who">'+esc(r.name)+'<small>'+esc(r.leader)+' &middot; '+fmt(r.accounts)+' '+plural(r.accounts,'account')+'</small></td><td>'+tierPill(r.tier)+'</td>'+pointsCell(r)
+      +'<td class="n out">'+fmt(r.deals)+'</td><td class="n out">'+fmt(r.jobs)+'</td><td class="n out">'+fmt(r.meetings)+'</td><td class="n act">'+fmt(r.connects)+'</td><td class="n act">'+fmt(r.calls)+'</td><td class="n act">'+fmt(r.emails)+'</td></tr>';
+  });
+  h+='</tbody></table></div><p class="ptsnote">Results-first ranking: deals, then jobs, meetings, connects and calls. Points: Deal 50, Job 10, Meeting 3, Connect 1, Call 0, Email 0. Points do not determine rank.</p>';
+  $('#p-reps').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('[data-ftier]'),function(b){b.addEventListener('click',function(){S.tier=b.getAttribute('data-ftier');renderAll();});});
+  $('#teamSel').addEventListener('change',function(e){S.team=e.target.value;renderAll();});
+  var qi=$('#repQ');qi.addEventListener('input',function(e){S.q=e.target.value;var pos=e.target.selectionStart;renderReps();var n=$('#repQ');n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}});
+  [].forEach.call(document.querySelectorAll('#p-reps [data-sort]'),function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-sort');if(S.sortKey===k)S.sortDir=-S.sortDir;else{S.sortKey=k;S.sortDir=(k==='rank'||k==='name'||k==='tier')?1:-1;}renderReps();var nb=document.querySelector('#p-reps [data-sort="'+k+'"]');if(nb)nb.focus();});});
+}
+
+function renderAccounts(){
+  var thr=num(R('Green threshold - account (points)',0));
+  var all=D.accts.slice().sort(function(a,b){return a.rank-b.rank||b.points-a.points||a.name.localeCompare(b.name);});
+  var max=all.reduce(function(m,r){return Math.max(m,r.points);},0);
+  var q=S.aq.trim().toLowerCase();
+  var rows=all.filter(function(a){return (S.aTier==='All'||a.tier===S.aTier)&&(!q||a.name.toLowerCase().indexOf(q)>=0);});
+  var key=S.aSortKey,dir=S.aSortDir;
+  rows.sort(function(a,b){var x=a[key],y=b[key];if(typeof x==='string')return dir*x.localeCompare(y);var d=(x-y)*dir;return d||(a.rank-b.rank);});
+  var h='<div class="banner info">Accounts are rolled up separately from reps: every rep working an account contributes to one combined account score (for example, all reps on a shared account). Rep rank is on the Reps tab.</div>';
+  h+='<div class="toolbar" data-artifact-component="account-filters" tabindex="0" aria-label="Account filters"><div class="seg" role="group" aria-label="Filter accounts by tier">';
+  ['All','Green','Yellow','Red'].forEach(function(t){h+='<button type="button" data-atier="'+t+'" aria-pressed="'+(S.aTier===t)+'">'+t+'</button>';});
+  h+='</div><label>Search <input id="accQ" type="search" placeholder="Account name" value="'+esc(S.aq)+'" aria-label="Search accounts"></label></div>';
+  function th(k,l,cls){var arrow=S.aSortKey===k?(S.aSortDir===1?' \u25B2':' \u25BC'):'';return '<th scope="col" class="'+(cls||'')+'" aria-sort="'+(S.aSortKey===k?(S.aSortDir===1?'ascending':'descending'):'none')+'"><button type="button" data-asort="'+k+'">'+l+arrow+'</button></th>';}
+  h+='<div class="tw" role="region" tabindex="0" data-artifact-component="account-table" aria-label="Account leaderboard table, scrollable"><table><caption>Account standings ('+rows.length+' of '+all.length+' accounts)</caption><thead><tr class="grp"><th colspan="4"></th><th colspan="3">Outcomes</th><th colspan="3">Activity</th><th colspan="2"></th></tr><tr>';
+  h+=th('rank','Rank','n')+th('name','Account')+th('tier','Tier')+th('points','Activity & Outcome Points')+th('deals','Deals','n')+th('jobs','Jobs','n')+th('meetings','Meetings','n')+th('connects','Connects','n')+th('calls','Calls','n')+th('emails','Emails','n')+th('reps','Reps','n')+'<th scope="col">Reps with activity</th>';
+  h+='</tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="11" class="empty">No accounts match these filters.</td></tr>';
+  rows.forEach(function(a){
+    h+='<tr><td class="rankc n">'+(a.rank===9999?'&ndash;':a.rank)+'</td><td class="who">'+esc(a.name)+'</td><td>'+tierPill(a.tier)+'</td>'+pointsCell(a)
+     +'<td class="n out">'+fmt(a.deals)+'</td><td class="n out">'+fmt(a.jobs)+'</td><td class="n out">'+fmt(a.meetings)+'</td><td class="n act">'+fmt(a.connects)+'</td><td class="n act">'+fmt(a.calls)+'</td><td class="n act">'+fmt(a.emails)+'</td><td class="n">'+fmt(a.reps)+'</td><td>'+esc(a.active)+'</td></tr>';
+  });
+  h+='</tbody></table></div><p class="ptsnote">Points: Deal 50, Job 10, Meeting 3, Connect 1, Call 0, Email 0. Points do not determine rank.</p>';
+  $('#p-accts').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('[data-atier]'),function(b){b.addEventListener('click',function(){S.aTier=b.getAttribute('data-atier');renderAccounts();});});
+  $('#accQ').addEventListener('input',function(e){S.aq=e.target.value;var pos=e.target.selectionStart;renderAccounts();var n=$('#accQ');n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}});
+  [].forEach.call(document.querySelectorAll('#p-accts [data-asort]'),function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-asort');if(S.aSortKey===k)S.aSortDir=-S.aSortDir;else{S.aSortKey=k;S.aSortDir=(k==='rank'||k==='name'||k==='tier')?1:-1;}renderAccounts();var nb=document.querySelector('#p-accts [data-asort="'+k+'"]');if(nb)nb.focus();});});
+}
+
+function renderTeams(){
+  var teams=D.teams.slice().sort(function(a,b){return b.avg-a.avg||b.points-a.points;});
+  var h='<div class="banner info">Each team leader&rsquo;s group split across the three tiers. Teams are ordered by average points per rep so small and large teams compare fairly.</div><div class="teams" data-artifact-component="team-standings" tabindex="0" aria-label="Team standings by leader">';
+  if(!teams.length)h+='<div class="empty">No team data available.</div>';
+  teams.forEach(function(t,i){
+    var tot=t.reps||1;
+    function seg(c,n,lab){return n>0?'<div class="'+c+'" style="width:'+(n/tot*100)+'%" title="'+lab+': '+n+'">'+n+'</div>':'';}
+    var members=D.reps.filter(function(r){return r.leader===t.leader;}).sort(byPts);
+    h+='<div class="card team"><h3>#'+(i+1)+' '+esc(t.leader)+'</h3><div class="meta">'+fmt(t.reps)+' '+plural(t.reps,'rep')+' &middot; '+fmt(t.points)+' pts &middot; '+fmt(t.avg)+' pts per rep</div>'
+      +'<div class="stack" role="img" aria-label="'+t.g+' Green, '+t.y+' Yellow, '+t.r+' Red">'+seg('g',t.g,'Green')+seg('y',t.y,'Yellow')+seg('r',t.r,'Red')+'</div>'
+      +'<div class="legend"><span><b>'+t.g+'</b> Green</span><span><b>'+t.y+'</b> Yellow</span><span><b>'+t.r+'</b> Red</span></div>'
+      +'<div style="height:8px"></div><div class="chips">'+chip(t.deals,'deal')+chip(t.jobs,'job')+chip(t.meetings,'meeting')+'</div>'
+      +'<div class="members" aria-label="Reps on this team">'+members.map(function(m){return '<span class="mem '+esc(m.tier)+'"><i aria-hidden="true"></i>'+esc(m.name)+' <b>'+fmt(m.points)+'</b></span>';}).join('')+'</div></div>';
+  });
+  h+='</div>';
+  $('#p-teams').innerHTML=h;
+}
+
+function renderAttention(){
+  var src=String(R('Source of truth','JD'));
+  var dl=deadline();var dlTxt=dl?fmtDate(dl,{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'the deadline set by your leader';
+  var reds=D.reps.filter(function(r){return r.tier==='Red';}).sort(function(a,b){return a.leader.localeCompare(b.leader)||a.name.localeCompare(b.name);});
+  var redAcc=D.accts.filter(function(a){return a.tier==='Red';}).sort(function(a,b){return a.name.localeCompare(b.name);});
+  var h='<div class="banner warn"><b>Leader review draft.</b> Team leaders see this list before it goes out wide. Confirm each name, and check '+esc(src)+' first &mdash; '+esc(src)+' is the source of truth for activity.</div>';
+  h+='<div class="card" style="margin-bottom:12px"><p class="h2">The ask for every Red rep</p><div class="ln">Generate a job or deal and record it in <b>'+esc(src)+'</b> by <b>'+esc(dlTxt)+'</b>, or tell your team leader where your activity is tracked. It must be in <b>'+esc(src)+'</b>, our source of truth.</div></div>';
+  if(!reds.length)h+='<div class="card empty">No Red reps this period. Everyone has logged activity.</div>';
+  var cur=null;
+  reds.forEach(function(r){
+    if(r.leader!==cur){cur=r.leader;var n=reds.filter(function(x){return x.leader===cur;}).length;h+='<div class="grp-h">'+esc(cur)+' &middot; '+n+' Red '+plural(n,'rep')+'</div>';}
+    var lead=(r.leader===r.name)?'your manager':r.leader;
+    h+='<div class="ask"><div class="t">'+esc(r.name)+' <span style="font-weight:400;color:var(--muted)">&middot; '+fmt(r.accounts)+' '+plural(r.accounts,'account')+' assigned</span></div><div class="ln">Generate a job or deal and record it in '+esc(src)+' by '+esc(dl?fmtDate(dl,{month:'short',day:'numeric'}):'the deadline')+', or tell '+esc(lead)+' where your activity is tracked in '+esc(src)+'.</div></div>';
+  });
+  if(redAcc.length){
+    h+='<div class="grp-h">Accounts with no deals or jobs ('+redAcc.length+')</div><div class="card"><div class="chips">'+redAcc.map(function(a){return '<span class="chip">'+esc(a.name)+'</span>';}).join('')+'</div></div>';
+  }
+  $('#p-attn').innerHTML=h;
+}
+
+function renderRules(){
+  var thr=num(R('Green threshold - rep (points)',0)),athr=num(R('Green threshold - account (points)',0));
+  var src=String(R('Source of truth','JD'));
+  var dl=deadline();
+  var w=[['Deal','Deal weight'],['Job','Job weight'],['Meeting','Meeting weight'],['Connect','Connect weight'],['Call attempt','Call attempt weight'],['Saved email','Saved email weight']];
+  var dealW=num(R('Deal weight',10)),callW=num(R('Call attempt weight',0.1));
+  var h='<div class="rules" data-artifact-component="tier-rules" tabindex="0" aria-label="Tier definitions">';
+  h+='<div class="rule Green"><h3>'+tierPill('Green')+'</h3><div class="def">At least 1 deal</div><div class="ptsnote">Outperforming requires a deal, for reps and accounts.</div></div>';
+  h+='<div class="rule Yellow"><h3>'+tierPill('Yellow')+'</h3><div class="def">1–3 jobs, no deals (4+ jobs also remain In progress)</div><div class="ptsnote">In progress: any number of jobs without a deal; 4+ jobs are not automatically Outperforming.</div></div>';
+  h+='<div class="rule Red"><h3>'+tierPill('Red')+'</h3><div class="def">0 deals and 0 jobs</div><div class="ptsnote">Needs attention: calls, connects and meetings do not affect RAG.</div></div></div>';
+  h+='<div class="sect card"><p class="h2">Updated points per action</p><div class="tw" style="border:0"><table style="min-width:420px"><thead><tr><th scope="col">Action</th><th scope="col" class="n">Points each</th></tr></thead><tbody>';
+  w.forEach(function(x){var v=num(R(x[1],0));h+='<tr><td>'+esc(x[0])+(x[0]==='Meeting'?' <span class="ptsnote">(virtual, in person or new manager)</span>':'')+(x[0]==='Saved email'?' <span class="ptsnote">(counts as activity, earns no points)</span>':'')+'</td><td class="n out">'+fmt(v)+'</td></tr>';});
+  h+='</tbody></table></div><p>For context: 100 call attempts earn '+fmt(100*callW)+' points, which is less than one deal ('+fmt(dealW)+' points). Calls and emails count as activity but earn no points. RAG is recalculated from current scores and recorded activity.</p></div>';
+  h+='<div class="sect card"><p class="h2">Ground rules</p><ul class="plain"><li>Rank is results-first: deals, jobs, meetings, connects, then calls. Points do not determine rank.</li><li>Reps and accounts are ranked separately. An account&rsquo;s score combines every rep working it.</li><li>Activity only counts when it is logged in '+esc(src)+', our source of truth.</li><li>Week-over-week movement compares each rep&rsquo;s rank and points with the last logged weekly snapshot.</li>'+(dl?'<li>Red reps: log a first touch by '+esc(fmtDate(dl,{month:'long',day:'numeric',year:'numeric'}))+'.</li>':'')+'</ul></div>';
+  $('#p-rules').innerHTML=h;
+}
+
+function renderTabs(){
+  var reds=D.reps.filter(function(r){return r.tier==='Red';}).length;
+  var tabs=[['reps','Reps'],['accts','Accounts'],['teams','Team standings'],['attn','Needs attention'],['rules','Rules']];
+  $('#tabs').innerHTML=tabs.map(function(t){return '<button type="button" role="tab" class="tab" id="tab-'+t[0]+'" aria-controls="p-'+t[0]+'" aria-selected="'+(S.tab===t[0])+'" data-tab="'+t[0]+'">'+t[1]+(t[0]==='attn'&&reds?'<span class="cnt">'+reds+'</span>':'')+'</button>';}).join('');
+  tabs.forEach(function(t){var p=$('#p-'+t[0]);if(p)p.hidden=(S.tab!==t[0]);});
+  [].forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.addEventListener('click',function(){S.tab=b.getAttribute('data-tab');renderTabs();});});
+}
+
+function skeleton(){
+  $('#app').innerHTML='<div id="top"></div><div class="tabs" id="tabs" role="tablist" aria-label="Leaderboard views"></div>'
+   +'<div class="panel" role="tabpanel" id="p-reps" aria-labelledby="tab-reps"></div><div class="panel" role="tabpanel" id="p-accts" aria-labelledby="tab-accts" hidden></div>'
+   +'<div class="panel" role="tabpanel" id="p-teams" aria-labelledby="tab-teams" hidden></div><div class="panel" role="tabpanel" id="p-attn" aria-labelledby="tab-attn" hidden></div><div class="panel" role="tabpanel" id="p-rules" aria-labelledby="tab-rules" hidden></div>';
+}
+function renderAll(){
+  try{
+    if(!$('#top'))skeleton();
+    renderHero();renderTop();renderReps();renderAccounts();renderTeams();renderAttention();renderRules();renderTabs();
+  }catch(e){
+    $('#app').innerHTML='<div class="card empty">The leaderboard could not be drawn. Please reload the page.</div>';
+  }
+}
+function unavailable(msg){
+  $('#app').innerHTML='<div class="card empty" role="status">'+esc(msg)+'</div>';
+}
+
+async function refresh(){
+  var raw={};
+  raw.reps=await readDataset(function(){return window.getDataBindingValue('reps');});
+  raw.accounts=await readDataset(function(){return window.getDataBindingValue('accounts');});
+  raw.teams=await readDataset(function(){return window.getDataBindingValue('teams');});
+  raw.rules=await readDataset(function(){return window.getDataBindingValue('rules');});
+  raw.period=await readDataset(function(){return window.getDataBindingValue('period');});
+  if(!raw.reps||!raw.rules){unavailable('Leaderboard data is unavailable.');return;}
+  raw.accounts=raw.accounts||[];raw.teams=raw.teams||[];raw.period=raw.period||[];
+  loadData(raw);
+  if(!D.reps.length){unavailable('No rep rows found yet. Add data to the MSA TARGETS sheet.');return;}
+  renderAll();
+}
+window.addEventListener('dataBindingKeyChanged',function(){refresh();});
+refresh();
+})();
+</script>
+</body>
+</html>
